@@ -48,35 +48,20 @@ RV32I subset: R-type `add sub and or xor sll srl sra slt sltu`, I-type `addi and
 Requires Icarus Verilog, GTKWave and Yosys.
 
 ```bash
-# Simulate
-iverilog -g2012 -o riscv_sim alu.v control_unit.v data_memory.v ex_mem.v forwarding_unit.v \
-  hazard_detection.v id_ex.v if_id.v immediate_generator.v instruction_memory.v \
-  mem_wb.v register_file.v riscv_5stage.v tb_riscv_5stage.v
-vvp riscv_sim            # prints: ALL PIPELINE TESTS PASSED
+# Run the pipeline, branch, and unit testbenches
+make test
 
-# Branch / flush test
-iverilog -g2012 -o branch_sim alu.v control_unit.v data_memory.v ex_mem.v forwarding_unit.v \
-  hazard_detection.v id_ex.v if_id.v immediate_generator.v instruction_memory.v \
-  mem_wb.v register_file.v riscv_5stage.v tb_branch.v
-vvp branch_sim           # prints: ALL BRANCH TESTS PASSED
+# Synthesize the top module
+make synth
 
 # View waveforms
 gtkwave riscv_5stage.vcd
 ```
 
-```text
-# Synthesize (inside yosys)
-read_verilog alu.v control_unit.v data_memory.v ex_mem.v forwarding_unit.v hazard_detection.v id_ex.v if_id.v immediate_generator.v instruction_memory.v mem_wb.v register_file.v riscv_5stage.v
-prep -top riscv_5stage
-check                    # Found and reported 0 problems
-write_verilog -noattr riscv_synth.v
-show -format dot -prefix riscv_schematic
-```
-
 ## Results
 
 - Both testbenches pass in Icarus Verilog (`ALL PIPELINE TESTS PASSED`, `ALL BRANCH TESTS PASSED`); all 12 unit testbenches pass
-- Yosys synthesis completes with 0 reported problems; gate-level netlist and schematic generated
+- Yosys synthesis completes with 0 reported problems for the RTL top module
 
 ## Next steps
 

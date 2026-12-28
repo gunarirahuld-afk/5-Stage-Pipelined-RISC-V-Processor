@@ -4,4 +4,5 @@
 *_compile
 *_check
 *.vcd
+build/
 !docs/*.vcd
