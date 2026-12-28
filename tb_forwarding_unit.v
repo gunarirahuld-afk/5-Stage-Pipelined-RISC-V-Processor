@@ -44,9 +44,7 @@ initial begin
     $dumpfile("forwarding_unit.vcd");
     $dumpvars(0, tb_forwarding_unit);
 
-    $display("========================================");
     $display(" Forwarding Unit Verification");
-    $display("========================================");
 
     // Test 1: No forwarding
     id_ex_rs1 = 5'd1;
@@ -108,9 +106,7 @@ initial begin
 
     check_result(2'b00, 2'b00, "TEST 6 - x0 protection");
 
-    $display("========================================");
     $display(" Verification complete");
-    $display("========================================");
 
     $finish;
 end

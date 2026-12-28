@@ -44,9 +44,7 @@ initial begin
     $dumpfile("hazard_detection.vcd");
     $dumpvars(0, tb_hazard_detection);
 
-    $display("========================================");
     $display(" Hazard Detection Unit Verification");
-    $display("========================================");
 
     // Test 1: No hazard
     id_ex_rd = 5'd0;
@@ -96,9 +94,7 @@ initial begin
 
     check_result(1'b1, 1'b1, 1'b0, "TEST 6 - rd = x0");
 
-    $display("========================================");
     $display(" Verification complete");
-    $display("========================================");
 
     $finish;
 end

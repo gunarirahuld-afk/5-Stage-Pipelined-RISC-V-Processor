@@ -30,18 +30,6 @@ always @(posedge clk) begin
 
 end
 
-// -------------------------------------------------
-// Register read with write-through bypass
-// -------------------------------------------------
-//
-// If a register is being written in the WB stage
-// and the same register is being read in the ID stage,
-// return the new write_data immediately instead of
-// the old stored value.
-//
-// This prevents a same-cycle WB -> ID data hazard.
-// -------------------------------------------------
-
 assign read_data1 =
     (rs1 == 5'b00000) ? 32'b0 :
     (reg_write && (rd != 5'b00000) && (rd == rs1)) ?

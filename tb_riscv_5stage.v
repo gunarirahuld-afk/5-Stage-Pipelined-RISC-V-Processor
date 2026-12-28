@@ -5,17 +5,13 @@ module tb_riscv_5stage;
     reg clk;
     reg rst;
 
-    // ------------------------------------------------
     // Functional verification
-    // ------------------------------------------------
 
     integer errors;
     integer test2_wb_count;
     reg test2_active;
 
-    // ------------------------------------------------
     // Performance counters
-    // ------------------------------------------------
 
     integer cycle_count;
     integer instruction_count;
@@ -23,28 +19,22 @@ module tb_riscv_5stage;
     integer forward_a_count;
     integer forward_b_count;
 
-    // ------------------------------------------------
     // DUT
-    // ------------------------------------------------
 
     riscv_5stage dut (
         .clk(clk),
         .rst(rst)
     );
 
-    // ------------------------------------------------
     // Clock
     // 10 ns period
-    // ------------------------------------------------
 
     initial begin
         clk = 1'b0;
         forever #5 clk = ~clk;
     end
 
-    // ------------------------------------------------
     // Performance monitor
-    // ------------------------------------------------
 
     always @(negedge clk) begin
 
@@ -53,9 +43,7 @@ module tb_riscv_5stage;
             // Count clock cycles
             cycle_count = cycle_count + 1;
 
-            // ----------------------------------------
             // Count completed instructions
-            // ----------------------------------------
 
             if (dut.mem_wb_reg_write &&
                 dut.mem_wb_rd != 5'd0) begin
@@ -71,9 +59,7 @@ module tb_riscv_5stage;
 
             end
 
-            // ----------------------------------------
             // Count load-use stalls
-            // ----------------------------------------
 
             if (dut.control_stall) begin
 
@@ -86,9 +72,7 @@ module tb_riscv_5stage;
 
             end
 
-            // ----------------------------------------
             // Count Forward A events
-            // ----------------------------------------
 
             if (dut.forward_a != 2'b00) begin
 
@@ -102,9 +86,7 @@ module tb_riscv_5stage;
 
             end
 
-            // ----------------------------------------
             // Count Forward B events
-            // ----------------------------------------
 
             if (dut.forward_b != 2'b00) begin
 
@@ -122,9 +104,7 @@ module tb_riscv_5stage;
 
     end
 
-    // ------------------------------------------------
     // Test 2 functional checking
-    // ------------------------------------------------
 
     always @(posedge clk) begin
 
@@ -242,9 +222,7 @@ module tb_riscv_5stage;
 
     end
 
-    // ------------------------------------------------
     // Main test sequence
-    // ------------------------------------------------
 
     initial begin
 
@@ -261,21 +239,15 @@ module tb_riscv_5stage;
         forward_a_count = 0;
         forward_b_count = 0;
 
-        // ------------------------------------------------
         // VCD waveform
-        // ------------------------------------------------
 
         $dumpfile("riscv_5stage.vcd");
         $dumpvars(0, tb_riscv_5stage);
 
         $display("");
-        $display("========================================");
         $display("  5-STAGE RISC-V BASELINE MEASUREMENT");
-        $display("========================================");
 
-        // ------------------------------------------------
         // RESET
-        // ------------------------------------------------
 
         rst = 1'b1;
 
@@ -284,15 +256,11 @@ module tb_riscv_5stage;
 
         rst = 1'b0;
 
-        // ------------------------------------------------
         // TEST 1
         // Arithmetic Dependencies
-        // ------------------------------------------------
 
         $display("");
-        $display("----------------------------------------");
         $display("TEST 1: Arithmetic Dependencies");
-        $display("----------------------------------------");
 
         $display("Expected:");
         $display("x1 = 5");
@@ -309,15 +277,11 @@ module tb_riscv_5stage;
         repeat (12)
             @(posedge clk);
 
-        // ------------------------------------------------
         // TEST 2
         // Load-Use Hazard
-        // ------------------------------------------------
 
         $display("");
-        $display("----------------------------------------");
         $display("TEST 2: Load-Use Hazard");
-        $display("----------------------------------------");
 
         $display("Expected:");
         $display("x1 = 5");
@@ -327,18 +291,14 @@ module tb_riscv_5stage;
 
         $display("");
 
-        // ------------------------------------------------
         // Reset pipeline
-        // ------------------------------------------------
 
         rst = 1'b1;
 
         repeat (2)
             @(posedge clk);
 
-        // ------------------------------------------------
         // Load-use test program
-        // ------------------------------------------------
 
         // addi x1, x0, 5
         dut.u_instruction_memory.memory[0] = 32'h00500093;
@@ -355,40 +315,38 @@ module tb_riscv_5stage;
         // add x4, x3, x2
         dut.u_instruction_memory.memory[4] = 32'h00218233;
 
-        // ------------------------------------------------
         // NOPs
-        // ------------------------------------------------
 
         dut.u_instruction_memory.memory[5] = 32'h00000013;
         dut.u_instruction_memory.memory[6] = 32'h00000013;
         dut.u_instruction_memory.memory[7] = 32'h00000013;
 
-        // ------------------------------------------------
         // Start Test 2
-        // ------------------------------------------------
 
         test2_active = 1'b1;
         test2_wb_count = 0;
 
         rst = 1'b0;
 
-        // ------------------------------------------------
         // Allow pipeline to complete
-        // ------------------------------------------------
 
         repeat (15)
             @(posedge clk);
 
         test2_active = 1'b0;
 
-        // ------------------------------------------------
+        if (test2_wb_count != 4) begin
+            $display(
+                "FAIL: Test2 completed %0d writebacks; expected 4",
+                test2_wb_count
+            );
+            errors = errors + 1;
+        end
+
         // Final performance report
-        // ------------------------------------------------
 
         $display("");
-        $display("========================================");
         $display("       BASELINE PERFORMANCE REPORT");
-        $display("========================================");
 
         $display(
             "Total cycles           : %0d",
@@ -429,11 +387,8 @@ module tb_riscv_5stage;
 
         end
 
-        $display("========================================");
 
-        // ------------------------------------------------
         // Functional verification result
-        // ------------------------------------------------
 
         $display("");
 
@@ -453,7 +408,6 @@ module tb_riscv_5stage;
 
         $display("");
 
-        $display("========================================");
 
         $finish;
 
