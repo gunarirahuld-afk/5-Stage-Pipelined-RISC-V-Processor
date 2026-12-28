@@ -60,7 +60,7 @@ gtkwave riscv_5stage.vcd
 
 ## Results
 
-- Both testbenches pass in Icarus Verilog (`ALL PIPELINE TESTS PASSED`, `ALL BRANCH TESTS PASSED`); all 12 unit testbenches pass
+- The pipeline and branch testbenches check expected results and report explicit pass markers. `make test` also runs 12 module-level benches and fails if a bench reports `FAIL` or `ERROR`; some of those benches are stimulus-only and do not yet assert their outputs.
 - Yosys synthesis completes with 0 reported problems for the RTL top module
 
 ## Next steps

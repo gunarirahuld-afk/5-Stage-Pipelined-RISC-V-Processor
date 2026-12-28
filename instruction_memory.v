@@ -4,8 +4,12 @@ module instruction_memory (
 );
 
 reg [31:0] memory [0:255];
+integer i;
 
 initial begin
+    for (i = 0; i < 256; i = i + 1)
+        memory[i] = 32'h00000013;
+
     memory[0] = 32'h00500093;
     memory[1] = 32'h00A00113;
     memory[2] = 32'h002081B3;

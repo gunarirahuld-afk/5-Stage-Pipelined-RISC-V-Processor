@@ -27,6 +27,15 @@ control_unit uut (
     .alu_control(alu_control)
 );
 
+task expect_unsupported;
+begin
+    #1;
+    if ({reg_write, alu_src, mem_read, mem_write, mem_to_reg, branch,
+         alu_control} !== 10'b0)
+        $display("FAIL: unsupported instruction produced control signals");
+end
+endtask
+
 initial begin
     $dumpfile("control_unit.vcd");
     $dumpvars(0, tb_control_unit);
@@ -70,6 +79,28 @@ initial begin
     funct3 = 3'b000;
     funct7 = 7'b0000000;
     #10;
+
+    opcode = 7'b0110011;
+    funct3 = 3'b000;
+    funct7 = 7'b0000001;
+    expect_unsupported;
+
+    opcode = 7'b0010011;
+    funct3 = 3'b001;
+    funct7 = 7'b0000001;
+    expect_unsupported;
+
+    opcode = 7'b0000011;
+    funct3 = 3'b000;
+    expect_unsupported;
+
+    opcode = 7'b0100011;
+    funct3 = 3'b001;
+    expect_unsupported;
+
+    opcode = 7'b1100011;
+    funct3 = 3'b010;
+    expect_unsupported;
 
     $finish;
 end

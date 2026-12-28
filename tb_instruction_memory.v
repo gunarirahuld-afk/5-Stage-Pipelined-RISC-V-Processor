@@ -38,6 +38,11 @@ initial begin
     pc = 32'd28;
     #10;
 
+    pc = 32'd1020;
+    #10;
+    if (instruction !== 32'h00000013)
+        $display("FAIL: unused instruction memory must return NOP");
+
     $finish;
 end
 

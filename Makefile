@@ -22,12 +22,18 @@ test: pipeline-test branch-test unit-test
 pipeline-test:
 	@mkdir -p $(BUILD_DIR)
 	$(IVERILOG) -g2012 -s tb_riscv_5stage -o $(BUILD_DIR)/pipeline.vvp $(RTL) tb_riscv_5stage.v
-	$(VVP) $(BUILD_DIR)/pipeline.vvp
+	$(VVP) $(BUILD_DIR)/pipeline.vvp > $(BUILD_DIR)/pipeline.log 2>&1 || { cat $(BUILD_DIR)/pipeline.log; exit 1; }
+	@cat $(BUILD_DIR)/pipeline.log
+	@grep -q '^ALL PIPELINE TESTS PASSED$$' $(BUILD_DIR)/pipeline.log || { echo "Pipeline test did not report success"; exit 1; }
+	@! grep -qiE 'FAIL|ERROR' $(BUILD_DIR)/pipeline.log || { echo "Pipeline test reported a failure"; exit 1; }
 
 branch-test:
 	@mkdir -p $(BUILD_DIR)
 	$(IVERILOG) -g2012 -s tb_branch -o $(BUILD_DIR)/branch.vvp $(RTL) tb_branch.v
-	$(VVP) $(BUILD_DIR)/branch.vvp
+	$(VVP) $(BUILD_DIR)/branch.vvp > $(BUILD_DIR)/branch.log 2>&1 || { cat $(BUILD_DIR)/branch.log; exit 1; }
+	@cat $(BUILD_DIR)/branch.log
+	@grep -q '^ALL BRANCH TESTS PASSED$$' $(BUILD_DIR)/branch.log || { echo "Branch test did not report success"; exit 1; }
+	@! grep -qiE 'FAIL|ERROR' $(BUILD_DIR)/branch.log || { echo "Branch test reported a failure"; exit 1; }
 
 unit-test:
 	@mkdir -p $(BUILD_DIR)
@@ -35,8 +41,13 @@ unit-test:
 		name=$$(basename $$tb .v); \
 		$(IVERILOG) -g2012 -s $$name -o $(BUILD_DIR)/$$name.vvp $(RTL) $$tb; \
 		$(VVP) $(BUILD_DIR)/$$name.vvp > $(BUILD_DIR)/$$name.log; \
+		if grep -qiE 'FAIL|ERROR' $(BUILD_DIR)/$$name.log; then \
+			cat $(BUILD_DIR)/$$name.log; \
+			echo "$$tb reported a failure"; \
+			exit 1; \
+		fi; \
 	done
-	@echo "ALL UNIT TESTBENCHES PASSED"
+	@echo "ALL UNIT TESTBENCHES COMPLETED WITHOUT REPORTED FAILURES"
 
 synth:
 	@mkdir -p $(BUILD_DIR)
